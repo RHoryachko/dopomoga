@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Container, Card, Badge, Button, Spinner } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import api from '../config/api';
@@ -10,11 +10,7 @@ const Applications = () => {
   const { isOrganization, isAdmin } = useAuth();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    fetchApplications();
-  }, []);
-
-  const fetchApplications = async () => {
+  const fetchApplications = useCallback(async () => {
     try {
       const response = await api.get('/applications/my_applications/');
       const apps = response.data.results || response.data;
@@ -32,7 +28,11 @@ const Applications = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [isOrganization, isAdmin]);
+
+  useEffect(() => {
+    fetchApplications();
+  }, [fetchApplications]);
 
   const handleStatusChange = async (applicationId, newStatus) => {
     try {

@@ -14,32 +14,64 @@ const Register = () => {
     first_name: '',
     last_name: '',
     city: '',
+    skills: [],
+    interests: [],
     organization_name: '',
     organization_description: '',
     organization_website: '',
   });
   const [cities, setCities] = useState([]);
+  const [skills, setSkills] = useState([]);
+  const [interests, setInterests] = useState([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { register } = useAuth();
   const navigate = useNavigate();
 
   React.useEffect(() => {
-    const fetchCities = async () => {
+    const fetchData = async () => {
       try {
-        const response = await api.get('/core/cities/');
-        setCities(response.data.results || response.data);
+        const [citiesRes, skillsRes, interestsRes] = await Promise.all([
+          api.get('/core/cities/'),
+          api.get('/core/skills/'),
+          api.get('/core/interests/'),
+        ]);
+        setCities(citiesRes.data.results || citiesRes.data);
+        setSkills(skillsRes.data.results || skillsRes.data);
+        setInterests(interestsRes.data.results || interestsRes.data);
       } catch (err) {
-        console.error('Error fetching cities:', err);
+        console.error('Error fetching data:', err);
       }
     };
-    fetchCities();
+    fetchData();
   }, []);
 
   const handleChange = (e) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleSkillChange = (skillId) => {
+    const skillIdStr = skillId.toString();
+    setFormData(prev => {
+      const currentSkills = prev.skills || [];
+      const newSkills = currentSkills.includes(skillIdStr)
+        ? currentSkills.filter(id => id !== skillIdStr)
+        : [...currentSkills, skillIdStr];
+      return { ...prev, skills: newSkills };
+    });
+  };
+
+  const handleInterestChange = (interestId) => {
+    const interestIdStr = interestId.toString();
+    setFormData(prev => {
+      const currentInterests = prev.interests || [];
+      const newInterests = currentInterests.includes(interestIdStr)
+        ? currentInterests.filter(id => id !== interestIdStr)
+        : [...currentInterests, interestIdStr];
+      return { ...prev, interests: newInterests };
     });
   };
 
@@ -54,7 +86,15 @@ const Register = () => {
       return;
     }
 
-    const result = await register(formData);
+    // Підготовка даних для відправки
+    const submitData = {
+      ...formData,
+      city: formData.city ? parseInt(formData.city) : null,
+      skills: (formData.skills || []).map(id => parseInt(id)),
+      interests: (formData.interests || []).map(id => parseInt(id)),
+    };
+    
+    const result = await register(submitData);
     
     if (result.success) {
       navigate('/');
@@ -187,6 +227,40 @@ const Register = () => {
                     ))}
                   </Form.Select>
                 </Form.Group>
+                {formData.role === 'volunteer' && (
+                  <>
+                    <Form.Group className="mb-3">
+                      <Form.Label>Навички</Form.Label>
+                      <div style={{ maxHeight: '200px', overflowY: 'auto', border: '1px solid #ced4da', borderRadius: '0.375rem', padding: '0.5rem' }}>
+                        {skills.map((skill) => (
+                          <Form.Check
+                            key={skill.id}
+                            type="checkbox"
+                            id={`skill-${skill.id}`}
+                            label={skill.name}
+                            checked={formData.skills?.includes(skill.id.toString())}
+                            onChange={() => handleSkillChange(skill.id)}
+                          />
+                        ))}
+                      </div>
+                    </Form.Group>
+                    <Form.Group className="mb-3">
+                      <Form.Label>Інтереси (хобі)</Form.Label>
+                      <div style={{ maxHeight: '200px', overflowY: 'auto', border: '1px solid #ced4da', borderRadius: '0.375rem', padding: '0.5rem' }}>
+                        {interests.map((interest) => (
+                          <Form.Check
+                            key={interest.id}
+                            type="checkbox"
+                            id={`interest-${interest.id}`}
+                            label={interest.name}
+                            checked={formData.interests?.includes(interest.id.toString())}
+                            onChange={() => handleInterestChange(interest.id)}
+                          />
+                        ))}
+                      </div>
+                    </Form.Group>
+                  </>
+                )}
                 {formData.role === 'organization' && (
                   <>
                     <Form.Group className="mb-3">

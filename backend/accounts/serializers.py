@@ -41,10 +41,20 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
         password = validated_data.pop('password')
         validated_data.pop('password2')
         
+        # Виділяємо ManyToMany поля
+        skills = validated_data.pop('skills', [])
+        interests = validated_data.pop('interests', [])
+        
         user = User.objects.create_user(
             password=password,
             **validated_data
         )
+        
+        # Встановлюємо ManyToMany поля
+        if skills:
+            user.skills.set(skills)
+        if interests:
+            user.interests.set(interests)
         
         if user.role == 'organization' and organization_name:
             from organizations.models import Organization
