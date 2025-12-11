@@ -13,7 +13,11 @@ from .permissions import CanChangeApplicationStatus, CanCreateApplication
 
 class ApplicationViewSet(viewsets.ModelViewSet):
     """CRUD для заявок"""
-    queryset = Application.objects.select_related('volunteer', 'opportunity', 'opportunity__organization').all()
+    queryset = Application.objects.select_related(
+        'volunteer', 'opportunity', 'opportunity__organization'
+    ).prefetch_related(
+        'volunteer__skills', 'volunteer__interests', 'volunteer__city'
+    ).all()
     permission_classes = [permissions.IsAuthenticated]
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ['motivation_letter']
@@ -38,7 +42,12 @@ class ApplicationViewSet(viewsets.ModelViewSet):
     
     def get_queryset(self):
         user = self.request.user
-        queryset = self.queryset
+        # Використовуємо базовий queryset з оптимізаціями
+        queryset = Application.objects.select_related(
+            'volunteer', 'opportunity', 'opportunity__organization'
+        ).prefetch_related(
+            'volunteer__skills', 'volunteer__interests', 'volunteer__city'
+        )
         
         # Фільтрація за статусом
         status_filter = self.request.query_params.get('status', None)

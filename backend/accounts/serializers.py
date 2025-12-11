@@ -90,8 +90,10 @@ class UserProfileSerializer(serializers.ModelSerializer):
 
 class UserListSerializer(serializers.ModelSerializer):
     city = CitySerializer(read_only=True)
+    interests = InterestSerializer(many=True, read_only=True)
+    skills = SkillSerializer(many=True, read_only=True)
     
     class Meta:
         model = User
-        fields = ('id', 'username', 'email', 'role', 'first_name', 'last_name', 'city')
+        fields = ('id', 'username', 'email', 'role', 'first_name', 'last_name', 'city', 'interests', 'skills')
 

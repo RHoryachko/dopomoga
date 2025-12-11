@@ -17,7 +17,16 @@ const Applications = () => {
   const fetchApplications = async () => {
     try {
       const response = await api.get('/applications/my_applications/');
-      setApplications(response.data.results || response.data);
+      const apps = response.data.results || response.data;
+      console.log('Applications data:', apps);
+      if (apps.length > 0 && apps[0].volunteer) {
+        console.log('First application volunteer:', apps[0].volunteer);
+        console.log('Volunteer skills:', apps[0].volunteer.skills);
+        console.log('Volunteer interests:', apps[0].volunteer.interests);
+        console.log('isOrganization:', isOrganization);
+        console.log('isAdmin:', isAdmin);
+      }
+      setApplications(apps);
     } catch (error) {
       console.error('Error fetching applications:', error);
     } finally {
@@ -69,11 +78,41 @@ const Applications = () => {
                   <Card.Title>
                     {application.opportunity?.title || 'Можливість'}
                   </Card.Title>
-                  {isOrganization || isAdmin ? (
-                    <p className="mb-2">
-                      <strong>Волонтер:</strong> {application.volunteer?.first_name}{' '}
-                      {application.volunteer?.last_name} ({application.volunteer?.username})
-                    </p>
+                  {(isOrganization || isAdmin) && application.volunteer ? (
+                    <>
+                      <p className="mb-2">
+                        <strong>Волонтер:</strong> {application.volunteer.first_name}{' '}
+                        {application.volunteer.last_name} ({application.volunteer.username})
+                      </p>
+                      <div className="mb-2">
+                        <strong>Навички:</strong>
+                        {application.volunteer.skills && Array.isArray(application.volunteer.skills) && application.volunteer.skills.length > 0 ? (
+                          <div className="mt-1">
+                            {application.volunteer.skills.map((skill, idx) => (
+                              <Badge key={skill?.id || idx} bg="primary" className="me-1">
+                                {skill?.name || 'Unknown'}
+                              </Badge>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-muted ms-2">Не вказано</span>
+                        )}
+                      </div>
+                      <div className="mb-2">
+                        <strong>Інтереси:</strong>
+                        {application.volunteer.interests && Array.isArray(application.volunteer.interests) && application.volunteer.interests.length > 0 ? (
+                          <div className="mt-1">
+                            {application.volunteer.interests.map((interest, idx) => (
+                              <Badge key={interest?.id || idx} bg="info" className="me-1">
+                                {interest?.name || 'Unknown'}
+                              </Badge>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-muted ms-2">Не вказано</span>
+                        )}
+                      </div>
+                    </>
                   ) : null}
                   <p className="mb-2">
                     <strong>Мотиваційний лист:</strong>
