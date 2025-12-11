@@ -30,3 +30,4 @@ class Application(models.Model):
     def __str__(self):
         return f"{self.volunteer.username} - {self.opportunity.title}"
 
+

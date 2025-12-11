@@ -94,7 +94,17 @@ class OpportunityViewSet(viewsets.ModelViewSet):
                 {'error': 'Тільки організації можуть переглядати свої можливості'},
                 status=status.HTTP_403_FORBIDDEN
             )
-        queryset = self.filter_queryset(self.get_queryset())
+        
+        # Фільтруємо можливості тільки для поточної організації
+        queryset = self.get_queryset()
+        if request.user.is_staff:
+            # Адміністратори бачать всі можливості
+            pass
+        else:
+            # Організації бачать тільки свої можливості
+            queryset = queryset.filter(organization=request.user.organization)
+        
+        queryset = self.filter_queryset(queryset)
         page = self.paginate_queryset(queryset)
         if page is not None:
             serializer = self.get_serializer(page, many=True)

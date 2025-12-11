@@ -33,9 +33,14 @@ const Navbar = () => {
                   Заявки
                 </Nav.Link>
                 {isOrganization && (
-                  <Nav.Link as={Link} to="/create-opportunity">
-                    Створити можливість
-                  </Nav.Link>
+                  <>
+                    <Nav.Link as={Link} to="/my-opportunities">
+                      Мої можливості
+                    </Nav.Link>
+                    <Nav.Link as={Link} to="/create-opportunity">
+                      Створити можливість
+                    </Nav.Link>
+                  </>
                 )}
                 <Nav.Link as={Link} to="/profile">
                   Профіль
